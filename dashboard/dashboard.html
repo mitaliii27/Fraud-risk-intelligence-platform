@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Enterprise Risk Analytics &amp; Fraud Intelligence Platform — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.32.0/plotly.min.js"></script>
+<style>
+  :root { --ink: #241010; --cream: #F5EFE9; --accent: #A6402C; --alert: #C98A2C; --positive: #5B7553; --neutral: #5E6B7A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .serif { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  header { background: var(--ink); color: var(--cream); padding: 36px 48px 30px; position: relative; overflow: hidden; }
+  .eyebrow { font-family: ui-monospace, monospace; letter-spacing: 3px; font-size: 11px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  h1 { font-size: 30px; margin: 0 0 6px; font-weight: 500; }
+  .period { font-family: ui-monospace, monospace; font-size: 12px; opacity: 0.65; }
+  .stamp { position: absolute; top: 28px; right: 54px; border: 2px dashed var(--accent); color: var(--accent);
+            padding: 10px 18px; font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 2px;
+            transform: rotate(-7deg); opacity: 0.9; text-transform: uppercase; border-radius: 2px; }
+  main { padding: 34px 48px 60px; max-width: 1280px; margin: 0 auto; }
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-bottom: 34px; }
+  .kpi { background: #fff; border: 1px solid rgba(36,16,16,0.14); padding: 18px 16px 16px; }
+  .kpi-bar { height: 3px; width: 30px; margin-bottom: 12px; }
+  .kpi-value { font-family: ui-monospace, monospace; font-size: 26px; font-weight: 600; line-height: 1; }
+  .kpi-label { font-size: 11.5px; opacity: 0.72; margin-top: 8px; line-height: 1.35; }
+  .panel { background: #fff; border: 1px solid rgba(36,16,16,0.14); padding: 20px 22px 8px; margin-bottom: 22px; }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; margin: 0 0 4px; }
+  .panel .sub { font-size: 12px; opacity: 0.62; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  footer { padding: 20px 48px 40px; font-size: 11.5px; opacity: 0.62; max-width: 1280px; margin: 0 auto; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stamp">FRAUD INTELLIGENCE — ALERT</div>
+  <div class="eyebrow">Enterprise Risk &amp; Fraud Analytics</div>
+  <h1 class="serif">Enterprise Risk Analytics &amp; Fraud Intelligence Platform</h1>
+  <div class="period">SCOPE: 120K transactions &middot; 4,000 customers &middot; 600 merchants &middot; 90 days &middot; GENERATED FROM outputs/metrics.json</div>
+</header>
+<main>
+  <div class="kpi-row">
+<div class="kpi">
+  <div class="kpi-bar" style="background:#241010"></div>
+  <div class="kpi-value">$504K</div>
+  <div class="kpi-label">Total Confirmed Fraud Loss (90d)</div>
+</div>
+<div class="kpi">
+  <div class="kpi-bar" style="background:#5B7553"></div>
+  <div class="kpi-value">29.5%</div>
+  <div class="kpi-label">Fraud Loss Caught by Alerts</div>
+</div>
+<div class="kpi">
+  <div class="kpi-bar" style="background:#A6402C"></div>
+  <div class="kpi-value">0.697</div>
+  <div class="kpi-label">Best Model ROC-AUC (Xgboost)</div>
+</div>
+<div class="kpi">
+  <div class="kpi-bar" style="background:#C98A2C"></div>
+  <div class="kpi-value">11960</div>
+  <div class="kpi-label">Real-Time Alerts Generated (90d)</div>
+</div>
+<div class="kpi">
+  <div class="kpi-bar" style="background:#5E6B7A"></div>
+  <div class="kpi-value">Nigeria</div>
+  <div class="kpi-label">Highest-Risk Country</div>
+</div></div>
+
+  <div class="panel">
+    <h2 class="serif">Fraud Rate Heatmap — Merchant Category &times; Country</h2>
+    <div class="sub">Average model fraud score by category/country pair</div>
+    <div id="heatmapChart" style="height:380px"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2 class="serif">Daily Confirmed Fraud Loss</h2>
+      <div class="sub">USD lost per day to confirmed fraud, across the 90-day window</div>
+      <div id="lossChart" style="height:300px"></div>
+    </div>
+    <div class="panel">
+      <h2 class="serif">SHAP Feature Importance</h2>
+      <div class="sub">Mean absolute SHAP value — what drives the winning model's score</div>
+      <div id="shapChart" style="height:300px"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="serif">Fraud Score by Country</h2>
+    <div class="sub">Average predicted fraud score, all transactions in that country</div>
+    <div id="countryChart" style="height:300px"></div>
+  </div>
+</main>
+<footer>
+  Best model: Xgboost (test ROC-AUC 0.697) &middot; 29.5% of confirmed fraud loss caught by the top-10%-capacity alert queue &middot;
+  Figures computed on the synthetic dataset shipped in this repo (data/generate_data.py) — not real transaction data.
+</footer>
+<script>
+const d = {"heat_categories": ["Crypto Exchange", "Electronics", "Gas Station", "Grocery", "Jewelry", "Money Transfer", "Online Gaming", "Restaurant", "Subscription Services", "Travel"], "heat_countries": ["Brazil", "Germany", "India", "Nigeria", "Philippines", "Romania", "Russia", "UAE", "UK", "US"], "heat_values": [[0.611, 0.533, 0.569, 0.669, 0.627, 0.655, 0.655, 0.585, 0.543, 0.541], [0.37, 0.253, 0.324, 0.563, 0.45, 0.508, 0.53, 0.324, 0.242, 0.229], [0.288, 0.177, 0.218, 0.523, 0.397, 0.46, 0.5, 0.26, 0.165, 0.137], [0.255, 0.146, 0.191, 0.543, 0.389, 0.453, 0.485, 0.228, 0.143, 0.158], [0.48, 0.451, 0.46, 0.621, 0.543, 0.595, 0.605, 0.476, 0.46, 0.433], [0.565, 0.502, 0.539, 0.653, 0.616, 0.648, 0.651, 0.563, 0.497, 0.491], [0.542, 0.466, 0.494, 0.659, 0.616, 0.631, 0.646, 0.502, 0.464, 0.469], [0.295, 0.157, 0.23, 0.547, 0.395, 0.483, 0.495, 0.234, 0.18, 0.153], [0.325, 0.149, 0.229, 0.53, 0.415, 0.465, 0.509, 0.289, 0.18, 0.174], [0.423, 0.336, 0.366, 0.583, 0.473, 0.541, 0.579, 0.389, 0.321, 0.323]], "dates": ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-10", "2026-01-11", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-17", "2026-01-18", "2026-01-19", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-24", "2026-01-25", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-07", "2026-02-08", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-14", "2026-02-15", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-21", "2026-02-22", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-14", "2026-03-15", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-21", "2026-03-22", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-28", "2026-03-29", "2026-03-30", "2026-03-31"], "daily_loss": [5974.0, 6300.0, 5830.0, 5206.0, 5283.0, 5339.0, 6157.0, 4518.0, 3742.0, 5781.0, 7370.0, 5396.0, 5514.0, 6475.0, 5525.0, 5488.0, 5224.0, 5538.0, 5229.0, 5496.0, 4890.0, 4837.0, 4440.0, 4411.0, 4943.0, 4477.0, 5110.0, 4588.0, 5927.0, 5946.0, 6435.0, 3825.0, 4644.0, 5278.0, 7115.0, 5905.0, 6670.0, 5978.0, 4177.0, 6425.0, 5976.0, 4236.0, 6546.0, 6177.0, 5608.0, 7198.0, 5042.0, 5311.0, 5859.0, 5199.0, 6673.0, 6088.0, 7542.0, 5145.0, 4931.0, 6037.0, 4439.0, 4572.0, 7220.0, 6816.0, 5063.0, 5309.0, 5181.0, 7010.0, 4612.0, 4515.0, 4809.0, 6715.0, 7060.0, 5851.0, 6258.0, 5438.0, 6475.0, 5884.0, 4489.0, 5857.0, 5214.0, 5310.0, 5809.0, 4653.0, 8029.0, 5085.0, 4414.0, 5455.0, 5106.0, 6101.0, 5562.0, 7639.0, 5039.0, 6198.0], "daily_flagged": [126, 125, 129, 136, 128, 129, 140, 117, 137, 107, 148, 148, 136, 136, 121, 134, 118, 129, 118, 136, 135, 126, 141, 140, 107, 121, 118, 135, 154, 150, 128, 119, 120, 119, 146, 159, 134, 128, 126, 136, 139, 144, 163, 138, 138, 149, 114, 132, 143, 138, 131, 112, 141, 124, 122, 141, 139, 132, 121, 144, 139, 127, 134, 143, 135, 139, 107, 146, 146, 128, 118, 99, 144, 147, 112, 130, 157, 122, 127, 152, 140, 131, 138, 123, 117, 156, 148, 149, 131, 130], "shap_features": ["cat_Crypto Exchange", "account_age_days", "amount_usd", "amount_dev_from_customer_avg", "cross_border", "hour_of_day", "risk_tier_ord", "base_fraud_rate"], "shap_values": [0.0135, 0.0559, 0.0642, 0.0651, 0.0674, 0.1838, 0.2929, 0.5382], "country_names": ["Nigeria", "Russia", "Romania", "Philippines", "Brazil", "India", "UAE", "Germany", "UK", "US"], "country_scores": [58.5, 55.8, 53.6, 50.3, 40.8, 36.9, 36.6, 34.7, 33.0, 29.5]};
+const font = { family: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', color: '#241010' };
+const layoutBase = { margin: {t:10,r:20,b:60,l:110}, paper_bgcolor:'white', plot_bgcolor:'white', font: font, showlegend: true, legend: {orientation:'h', y:1.15} };
+
+Plotly.newPlot('heatmapChart', [
+  { z: d.heat_values, x: d.heat_countries, y: d.heat_categories, type: 'heatmap',
+     colorscale: [[0,'#F5EFE9'],[0.5,'#C98A2C'],[1,'#A6402C']], showscale: true }
+], Object.assign({}, layoutBase, {showlegend:false, margin:{t:10,r:20,b:60,l:150}}), {displayModeBar:false, responsive:true});
+
+Plotly.newPlot('lossChart', [
+  {x:d.dates, y:d.daily_loss, type:'scatter', mode:'lines', fill:'tozeroy', line:{color:'#A6402C', width:2}, fillcolor:'rgba(166,64,44,0.15)'}
+], Object.assign({}, layoutBase, {showlegend:false, yaxis:{title:'USD'}, margin:{t:10,r:20,b:60,l:70}}), {displayModeBar:false, responsive:true});
+
+Plotly.newPlot('shapChart', [
+  {x:d.shap_values, y:d.shap_features, type:'bar', orientation:'h', marker:{color:'#A6402C'}}
+], Object.assign({}, layoutBase, {showlegend:false}), {displayModeBar:false, responsive:true});
+
+Plotly.newPlot('countryChart', [
+  {x:d.country_names, y:d.country_scores, type:'bar', marker:{color: d.country_scores.map(v => v > 45 ? '#A6402C' : '#5E6B7A')}}
+], Object.assign({}, layoutBase, {showlegend:false, yaxis:{title:'avg fraud score (%)'}, margin:{t:10,r:20,b:60,l:70}}), {displayModeBar:false, responsive:true});
+</script>
+</body>
+</html>

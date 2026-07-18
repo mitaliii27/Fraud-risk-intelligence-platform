@@ -1,0 +1,19 @@
+feature,mean_abs_shap
+base_fraud_rate,0.53820676
+risk_tier_ord,0.29286808
+hour_of_day,0.18375418
+cross_border,0.06735168
+amount_dev_from_customer_avg,0.06505978
+amount_usd,0.06422674
+account_age_days,0.055937305
+cat_Crypto Exchange,0.013526071
+cat_Gas Station,0.012250473
+cat_Electronics,0.012089197
+txn_count_trailing_24h,0.010794741
+cat_Online Gaming,0.010707365
+cat_Subscription Services,0.009274459
+cat_Money Transfer,0.009152084
+cat_Restaurant,0.007945249
+cat_Travel,0.0051772944
+cat_Grocery,0.004605749
+cat_Jewelry,0.0035336977

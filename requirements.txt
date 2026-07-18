@@ -1,0 +1,8 @@
+pandas>=2.2
+numpy>=1.26
+pyspark>=3.5
+scikit-learn>=1.4
+xgboost>=2.0
+shap>=0.45
+faker>=24.0
+pytest>=8.0

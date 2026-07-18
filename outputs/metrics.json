@@ -1,0 +1,69 @@
+{
+  "etl": {
+    "rows_ingested": 120240,
+    "duplicates_dropped": 240,
+    "rows_rejected_quality_gate": 401,
+    "rows_loaded": 119599,
+    "distinct_customers": 4000,
+    "distinct_merchants": 600
+  },
+  "fraud_model": {
+    "model_comparison": {
+      "logistic_regression": {
+        "precision": 0.1222,
+        "recall": 0.6152,
+        "f1": 0.2039,
+        "roc_auc": 0.6918
+      },
+      "random_forest": {
+        "precision": 0.1239,
+        "recall": 0.643,
+        "f1": 0.2078,
+        "roc_auc": 0.6962
+      },
+      "xgboost": {
+        "precision": 0.1238,
+        "recall": 0.6302,
+        "f1": 0.207,
+        "roc_auc": 0.6974
+      }
+    },
+    "best_model": "xgboost",
+    "train_rows": 89699,
+    "test_rows": 29900,
+    "fraud_rate_dataset": 0.0735,
+    "operating_threshold_top_10pct_alert_capacity": 0.6632,
+    "flagged_transactions_full_dataset": 11960,
+    "flagged_precision_at_operating_threshold": 0.2151,
+    "flagged_recall_at_operating_threshold": 0.2928,
+    "top_shap_features": [
+      "base_fraud_rate",
+      "risk_tier_ord",
+      "hour_of_day",
+      "cross_border",
+      "amount_dev_from_customer_avg"
+    ]
+  },
+  "risk_scoring": {
+    "customers_scored": 4000,
+    "merchants_scored": 600,
+    "countries_scored": 10,
+    "highest_risk_country": "Nigeria",
+    "total_confirmed_fraud_loss_usd": 504164.91,
+    "loss_caught_by_alerts_usd": 148694.88,
+    "pct_fraud_loss_caught_by_alerts": 0.2949
+  },
+  "alerts": {
+    "alerts_generated": 11960,
+    "days_monitored": 90,
+    "avg_alerts_per_day": 132.9,
+    "investigator_queue_split": {
+      "Fraud Ops - Tier 2": 4066,
+      "Fraud Ops - Tier 1": 3959,
+      "Fraud Ops - Card Not Present Desk": 3935
+    }
+  },
+  "_meta": {
+    "pipeline_runtime_seconds": 80.0
+  }
+}
